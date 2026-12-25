@@ -1,8 +1,9 @@
 # Holds the Google key. Copy site/config.example.js to make your own.
 site/config.js
 
-# Photos for De Stip stay on this computer: people in them have not agreed to more
+# Photos for De Stip stay on this computer, unless they are named here because they may be public
 site/stip/*.jpg
+!site/stip/1.jpg
 
 tools/bin/
 tools/.tunnel.*
@@ -10,5 +11,5 @@ __pycache__/
 node_modules/
 .playwright-cli/
 
-# The original group photo, for the same reason
+# The original group photo is not needed: the game uses stip/1.jpg
 site/destip2.png
