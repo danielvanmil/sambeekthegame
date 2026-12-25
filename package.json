@@ -8,8 +8,9 @@
   "scripts": {
     "start": "python tools/server.py",
     "tunnel": "python tools/tunnel.py",
+    "deploy": "python tools/deploy.py",
     "tunnel:stop": "python tools/tunnel.py stop",
-    "check": "node --check site/lang.js && node --check site/world.js && node --check site/horse.js && node --check site/pub.js && node --check site/google.js && node --check site/multi.js && node --check site/zammeks.js && node --check site/game.js && node --check site/sw.js && node --check tools/build-map.js",
+    "check": "node --check site/lang.js && node --check site/world.js && node --check site/horse.js && node --check site/pub.js && node --check site/google.js && node --check site/multi.js && node --check site/zammeks.js && node --check site/stories.js && node --check site/tally.js &&node --check site/game.js && node --check site/dashboard/dashboard.js &&node --check site/sw.js && node --check tools/build-map.js",
     "map": "node tools/build-map.js"
   }
 }

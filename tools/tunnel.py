@@ -135,7 +135,7 @@ def main():
         return 1
     if not old:
         time.sleep(10)  # a new address is not known everywhere at once, and asking too early makes it take longer
-    print(f"\n  {'Same address as before' if old else 'Scan this with your phone, or open the address'}:\n\n{draw(url)}\n\n      {url}\n\n  Changes in site/ need no restart: reload the page on your phone.\n  Ctrl+C or closing this window stops the game, and the address stays reserved for the next start.\n  To close the tunnel itself: npm run tunnel:stop\n", flush=True)
+    print(f"\n  {'Same address as before' if old else 'Scan this with your phone, or open the address'}:\n\n{draw(url)}\n\n      {url}\n\n  Changes in site/ show by themselves: the game on your phone reloads within a few seconds.\n  Ctrl+C or closing this window stops the game, and the address stays reserved for the next start.\n  To close the tunnel itself: npm run tunnel:stop\n", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

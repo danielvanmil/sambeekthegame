@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<script>if (location.protocol === "http:" && /(^|\.)sambeekduvelsklokske\.nl$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));</script>
+<script>if (!/(\/|\.html)$/.test(location.pathname)) location.replace(location.pathname + '/' + location.search);</script>
+<title>Wie is d’r in Sambèk?</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2348">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--page:#e6ebf3;--card:#f7f9fc;--ink:#1d2433;--soft:#4d5870;--line:#d3dbe8;--mark:#a8322a;--on:#fff;--land:#eef2f7;--green:#c9ddcd;--water:#9dbbe0;--road:#b4bfd0;--ok:#1f7a3d;--bad:#a8322a}
+@media(prefers-color-scheme:dark){:root{--page:#12182a;--card:#1d2540;--ink:#f1f4fa;--soft:#b3bdd2;--line:#33405f;--mark:#ffd27a;--on:#1d2433;--land:#222c49;--green:#2b4145;--water:#34588a;--road:#53628a;--ok:#7fdba0;--bad:#ff9d8f}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.4 "Alegreya Sans",system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 28px;display:grid;gap:14px}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
+h1{font:600 clamp(32px,8vw,46px)/1 "Grenze Gotisch",Georgia,serif;margin:0}h2{font-size:19px;margin:0 0 10px}table+h2{margin-top:22px}
+#state{margin:0;color:var(--soft)}#state::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--soft)}#state.ok::before{background:var(--ok)}#state.bad::before{background:var(--bad)}
+.card{background:var(--card);border-radius:12px;padding:16px;position:relative}
+#sum{display:grid;gap:14px 24px;align-items:end}#total{font-size:76px;font-weight:700;line-height:.95;display:block}#sum dl{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin:0}#sum dl div{border-top:1px solid var(--line);padding-top:8px}dt{color:var(--soft);line-height:1.2}dd{margin:0;font-size:28px;font-weight:700;line-height:1.2}
+canvas{display:block;width:100%;border-radius:8px}svg{display:block;width:100%;height:190px;overflow:visible;touch-action:pan-y}svg text{fill:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}svg .now{fill:var(--ink);font-weight:700;font-size:17px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);padding:5px 10px;border-radius:7px;line-height:1.25;max-width:220px;z-index:2}.tip b{display:block}
+table{border-collapse:collapse;width:100%}td{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}td:nth-child(2){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+#past th{font-weight:400;color:var(--soft);text-align:right;padding:0 0 7px 12px}#past thead td{border:0;padding:0}#past tbody td:nth-child(n+2){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
+.note{color:var(--soft);font-size:15px;margin:10px 0 0;max-width:70ch}summary{cursor:pointer;color:var(--soft);padding:8px 0;min-height:40px}#log{max-height:230px;overflow:auto}
+#two{display:grid;gap:14px}footer{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--soft);font-size:15px}a{color:inherit}
+@media(min-width:760px){#sum{grid-template-columns:auto 1fr;gap:40px}#sum dl{grid-template-columns:repeat(4,1fr)}#two{grid-template-columns:1.7fr 1fr;align-items:start}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Wie is d’r in Sambèk?</h1><p id="state" role="status">Efkes verbinding maoke</p></header>
+  <section class="card" id="sum">
+    <div><span id="total">–</span><span id="totalText">speulers in Sambèk</span></div>
+    <dl><div><dt>In ’t open durp</dt><dd id="nOpen">–</dd></div><div><dt>In groepkes op de lijst</dt><dd id="nList">–</dd></div><div><dt>In eige groepkes</dt><dd id="nPriv">–</dd></div><div><dt>Allinnig op pad</dt><dd id="nSolo">–</dd></div></dl>
+  </section>
+  <div id="two">
+    <section class="card"><h2>Wor zien ze?</h2><canvas id="map" role="img" aria-label="Kaort van Sambèk mi de speulers"></canvas><div class="tip" id="mapTip" hidden></div>
+      <p class="note">Allinnig wie in ’t open durp of in ’n groepke op de lijst zit, stí op de kaort. Van de aandere tellen we allinnig hoeveul ’t er zien.</p></section>
+    <section class="card"><h2>Per plek</h2><table><tbody id="places"></tbody></table><h2>Groepkes op de lijst</h2><table><tbody id="groups"></tbody></table></section>
+  </div>
+  <section class="card"><h2>Speulers sinds ge dees pagina ope het</h2><svg id="chart" role="img" aria-label="Aontal speulers dur de tijd"></svg><div class="tip" id="chartTip" hidden></div>
+    <details><summary>As tabel</summary><div id="log"><table><tbody id="rows"></tbody></table></div></details></section>
+  <section class="card"><h2>Hoe druk was ’t?</h2><table id="past" hidden><thead><tr><td></td><th scope="col">Vandaag</th><th scope="col">7 daag</th><th scope="col">30 daag</th></tr></thead><tbody id="pastRows"></tbody></table>
+    <p class="note" id="pastNote">De tellinge worre opgehaold</p><p class="note"><a href="https://danielm.goatcounter.com/">Alle tellinge bij GoatCounter</a></p></section>
+  <footer><a href="../">Nor ’t spul</a><span>Kaortgegevens © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></span></footer>
+</main>
+<script src="../lang.js"></script>
+<script src="../config.js"></script>
+<script src="../multi.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>

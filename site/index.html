@@ -2,14 +2,15 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<title>’t Duvelsklökske van Zammek</title>
-<meta name="claude:search" content="A first-person 3D walking game in Brabants dialect, set in the Dutch village of Sambeek (Zammek) on Christmas night. The player walks real streets in the style of Street View, does tasks at local landmarks, chases the devil and returns a stolen church bell. Snowy night village with lit windows, a minimap and mini-games.">
+<script>if (location.protocol === "http:" && /(^|\.)sambeekduvelsklokske\.nl$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));</script>
+<title>’t Duvelsklökske van Sambèk</title>
+<meta name="claude:search" content="A first-person 3D walking game in Brabants dialect, set in the Dutch village of Sambeek (Sambèk) on Christmas night. The player walks real streets in the style of Street View, does tasks at local landmarks, chases the devil and returns a stolen church bell. Snowy night village with lit windows, a minimap and mini-games.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <meta name="theme-color" content="#1b2348">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Zammek">
+<meta name="apple-mobile-web-app-title" content="Sambèk">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="map.json" as="fetch" crossorigin>
 <link rel="preload" href="tiles/-1_-1.json" as="fetch" crossorigin>
@@ -18,21 +19,27 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
+<script>addEventListener('beforeinstallprompt', e => { e.preventDefault(); window.sambeekApp = e; dispatchEvent(new Event('sambeek-app')); });</script>
 </head>
 <body>
-<canvas id="view" aria-label="Zammek in 3D"></canvas>
+<canvas id="view" aria-label="Sambèk in 3D"></canvas>
 <div id="pano" hidden></div>
 
 <div id="hud" hidden>
+  <div id="top">
+    <span id="clock" title="Speultijd die ge nog het"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M2 1h12M2 19h12M3 1c0 5 3.500 6 3.500 9S3 14 3 19M13 1c0 5-3.500 6-3.500 9S13 14 13 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span><b id="left">27:00</b><small>speultijd</small></span></span>
+    <button id="lat" title="0 pilskes"><svg viewBox="0 0 20 24" aria-hidden="true"><path d="M3 6h11v16H3z" fill="#e8a020"/><path d="M14 10h4v8h-4" fill="none" stroke="#f7f9fc" stroke-width="2"/><path d="M2 3h13v5H2z" fill="#fff8e6"/></svg><b id="latN">0</b></button>
+    <button id="bPub" title="Efkes rust in De Stip" aria-label="Efkes rust in De Stip"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></svg><i></i></button>
+    <button id="bJump"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zM12 6.500a2.500 2.500 0 1 1 0 5 2.500 2.500 0 0 1 0-5z" fill="currentColor"/></svg><span>Rap noar</span></button>
+  </div>
   <section id="quest" aria-live="polite"><h2 id="qTitle"></h2><p id="qText"></p><ul id="qList"></ul></section>
-  <section id="pubBox" hidden><h2>De Stip</h2><p id="pubWho"></p><h3>Ine tafel</h3><div class="order"><button id="oBeer">’n Pilske</button><button id="oRoll">’n Worstebrôdje</button></div><button id="pubBack">Trug</button></section>
-  <div id="stats"><span id="clock">21:00</span><span id="buns">0 / 15 oliebolle</span></div>
+  <section id="pubBox" hidden><h2>De Stip</h2><p id="pubWho"></p><h3>Ine tafel</h3><p id="pubLat"></p><div class="order"><button id="oBeer">’n Pilske</button><button id="oRoll">’n Worstebrôdje</button><button id="oJuice">’n Ranja</button><button id="oRound">’n Rundje geve</button></div><div class="order"><button id="pubBack">Truug</button><button id="pubHome">Nor huus</button></div></section>
   <div id="street"></div>
   <div id="mini"><canvas id="miniC" width="360" height="360"></canvas><div id="gmap" hidden></div></div>
+  <button id="bOnline" hidden><i></i><span></span></button>
   <div id="tools"><div id="bar">
-    <button id="bMap">Kaort</button><button id="bBike" hidden>Van de fiets af</button><button id="bMode">Spöl op Google Street View</button><button id="bMulti">Same spölle</button><button id="bWave" hidden>Zwaaie</button><button id="bCam">Oew eige zien</button><button id="bFace">Oew gezicht</button><button id="bSound">Geluid aon</button><button id="bFull" hidden>Hil scherm</button><button id="bSeason">’t Wordt zommer</button><button id="bLang">Nederlands</button><button id="bHelp">Hoe gí ’t?</button>
-  </div><button id="bChat" hidden>Proate</button><button id="bMenu" aria-expanded="false">Menu</button></div>
-  <button id="bPub" title="Efkes rust in De Stip" aria-label="Efkes rust in De Stip"><svg viewBox="0 0 76 40" aria-hidden="true"><rect x="1.5" y="1.5" width="73" height="37" rx="7" fill="#24483b" stroke="#ffd27a" stroke-width="3"/><circle cx="24" cy="20" r="10" fill="#d8443a"/><path d="M48 11v18M60 11v18" stroke="#ffe9c2" stroke-width="6" stroke-linecap="round"/></svg><span>Efkes rust</span></button>
+    <button id="bMap">Kaort</button><button id="bHorse">Te pèrd</button><button id="bBike" hidden>Van de fiets af</button><button id="bMode">Speul op Google Street View</button><button id="bMulti" hidden>Same speule</button><button id="bWho">Wie is wor?</button><button id="bWave" hidden>Zwaaie</button><button id="bCam">Oew eige zien</button><button id="bFace">Oew gezicht</button><button id="bSound">Geluid aon</button><button id="bFull" hidden>Hil scherm</button><button id="bSeason">’t Wordt zommer</button><button id="bLang">Nederlands</button><button id="bApp" hidden>Op oew beginscherm</button><button id="bHelp">Hoe gí ’t?</button>
+  </div><button id="bJoin">Same speule</button><button id="bChat" hidden>Proate</button><button id="bMenu" aria-expanded="false" aria-label="Menu" title="Menu"><i></i><i></i><i></i></button></div>
   <button id="act" hidden></button>
   <div id="look" hidden><i></i>Sleep hier um rond te kieke</div>
   <div id="stick" aria-hidden="true"><i></i></div>
@@ -40,7 +47,7 @@
     <header><h2>Proate</h2><button id="chatX">Dicht</button></header>
     <ul id="chatLog" aria-live="polite"></ul>
     <div id="chatQuick"></div>
-    <div id="chatWarn" role="alert" hidden><b>Da’s gin Zammeks!</b> <span></span><div><button type="button" id="warnFix">Zo sture</button><button type="button" id="warnSend">Toch sture</button></div></div>
+    <div id="chatWarn" role="alert" hidden><b>Da’s gin Sambèks!</b> <span></span><div><button type="button" id="warnFix">Zo sture</button><button type="button" id="warnSend">Toch sture</button></div></div>
     <form id="chatForm"><input id="chatIn" type="text" maxlength="200" autocomplete="off" placeholder="Schrief iets" aria-label="Oew berichtje"><button>Stuur</button></form>
   </section>
   <div id="toast" role="status"></div>
@@ -53,12 +60,13 @@
 
 <main id="start" class="loading">
   <div>
-    <h1>’t Duvelsklökske van Zammek</h1>
-    <p id="intro">’t Is Kerstnacht. Den duvel hi ’t klökske uit den toren gepikt. Lôp dur de echte straote van Zammek en breng ’t vur twelf uur wir thuis.</p>
-    <div id="load" role="status"><svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6a5 5 0 0 1 5 5v2c9 2 13 10 13 20 0 9 2 12 6 16H8c4-4 6-7 6-16 0-10 4-18 13-20v-2a5 5 0 0 1 5-5z" fill="#ffd27a"/><circle cx="32" cy="54" r="5" fill="#ffd27a"/></svg><div><b>Zammek is aon ’t laoje</b><div id="loadBar"><i></i></div></div></div>
-    <div class="row"><button id="play" disabled>Lôpe mar</button><button id="playG" disabled>Spöl op Google Street View</button><button id="multiS">Same spölle</button><button id="faceS">Oew gezicht d’rin</button><button id="lang">Nederlands</button><button id="season">Liever zommer?</button><button id="fresh" hidden>Opnij beginne</button></div>
+    <h1>’t Duvelsklökske van Sambèk</h1>
+    <p id="intro">’t Is Kerstnacht. Den duvel hi ’t klökske uit den toren gepikt. Lôp dur de echte straote van Sambèk en breng ’t vur twelf uur wir thuis.</p>
+    <div id="load" role="status"><svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6a5 5 0 0 1 5 5v2c9 2 13 10 13 20 0 9 2 12 6 16H8c4-4 6-7 6-16 0-10 4-18 13-20v-2a5 5 0 0 1 5-5z" fill="#ffd27a"/><circle cx="32" cy="54" r="5" fill="#ffd27a"/></svg><div><b>Sambèk is aon ’t laoje</b><div id="loadBar"><i></i></div></div></div>
+    <div class="row"><button id="play" disabled>Lôpe mar</button><button id="playG" disabled>Speul op Google Street View</button><button id="multiS">Same speule</button><button id="faceS">Oew gezicht d’rin</button><button id="lang">Nederlands</button><button id="season">Liever zommer?</button><button id="fresh" hidden>Opnij beginne</button></div>
+  <div id="ask" hidden><p><b>Zet Sambèk op oew beginscherm</b><span>Dan start ’t rapper en hedde hil ’t scherm.</span></p><button id="askYes">Doe mar</button></div>
     <p class="keys mouse">Sleep um rond te kieke. Klik op de weg um dur nor toe te lôpe, of gebruik W A S D. Mi Shift gaode hard, mi E doede iets, en mi M ziede de kaort. Mi V ziede oew eige lôpe.</p>
-    <p class="credit">Kaortgegevens © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><br>© 2026 Daniel van Mil, <a href="mailto:dvanmil@gmail.com">dvanmil@gmail.com</a></p>
+    <p class="credit">Kaortgegevens © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a><br>© 2026 Daniel van Mil, <!--email_off--><a href="mailto:dvanmil@gmail.com">dvanmil@gmail.com</a><!--/email_off--></p>
   </div>
 </main>
 <script>
@@ -77,6 +85,8 @@ try { if (localStorage.getItem("sambeek-season") === "zommer") { document.body.c
 <script src="google.js"></script>
 <script src="zammeks.js"></script>
 <script src="multi.js"></script>
+<script src="stories.js"></script>
+<script src="tally.js"></script>
 <script src="game.js"></script>
 <script>
 // If a file did not arrive, offer a reload instead of waiting forever.

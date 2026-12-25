@@ -9,3 +9,6 @@ tools/.tunnel.*
 __pycache__/
 node_modules/
 .playwright-cli/
+
+# The original group photo, for the same reason
+site/destip2.png

@@ -255,10 +255,21 @@ const World = (() => {
     const nose = new T.Mesh(new T.ConeGeometry(.05, .3, 8), new T.MeshLambertMaterial({ color: 0xe07b2c })); nose.rotation.x = Math.PI / 2; nose.position.set(0, 1.74, .4); const hat = new T.Mesh(new T.CylinderGeometry(.2, .2, .32, 14), K), brim = new T.Mesh(new T.CylinderGeometry(.34, .34, .04, 14), K); hat.position.y = 2.13; brim.position.y = 1.97; g.add(nose, hat, brim); g.position.set(q[0], 0, q[1]); g.rotation.y = Math.atan2(s.x - q[0], s.z - q[1]); scene.add(g);
     if (SUMMER) { g.children.forEach(o => o.visible = o === nose || o === hat || o === brim); nose.position.set(.35, .08, .35); hat.position.set(-.2, .24, 0); brim.position.set(-.2, .08, 0); const pool = new T.Mesh(new T.CircleGeometry(1, 22), new T.MeshLambertMaterial({ color: 0xbfe0f2 })); pool.rotation.x = -Math.PI / 2; pool.scale.set(1.1, .8, 1); pool.position.y = .04; g.add(pool); } secrets.snowman = { x: q[0], z: q[1] };
   }
-  // Billboards along the road. Each entry: x, z, direction, ground colour, letter colour, big line, small line, and 'ball' for a football field behind the text.
+  // The way over the lock gates to the island with the weir. It is not in the map data; without it nobody could walk back from there.
+  const GATES = { k: 'path', w: 2.4, n: '', p: [1240.5, -436.7, 1246, -454, 1254, -468, 1261, -480, 1269, -494, 1346, -507, 1354, -521, 1378, -546, 1376, -562, 1362, -572, 1352, -581] };
+  // Things to see at the shortcuts: the weir in the Maas (simplified) and the playground 't Bruuske.
+  function sights() {
+    const M = (c, e = 0) => new T.MeshLambertMaterial({ color: c, emissive: e }), stone = M(0x9aa0ab), steel = M(0x3f6f8f, 0x0a141c), red = M(0xa8322a), yellow = M(0xe0a526, 0x2a1c05), wood = M(0x6b5148);
+    const box = (g, w, h, d, m, x, y, z) => { const o = new T.Mesh(new T.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; }, tube = (g, r, a, b, m) => { const p = new T.Vector3(...a), q = new T.Vector3(...b), o = new T.Mesh(new T.CylinderGeometry(r, r, p.distanceTo(q), 8), m); o.position.copy(p).add(q).multiplyScalar(.5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.sub(p).normalize()); g.add(o); };
+    const w = new T.Group(), L = 98, foam = M(0xf4f8fc, 0x39424e); for (let i = 0; i <= 4; i++) { const x = -L / 2 + i * L / 4; box(w, 4, 9, 11, stone, x, 3, 0); box(w, 2.4, 7, 3, stone, x, 11, 0); } box(w, L + 4, .7, 4, steel, 0, 14.6, 0); box(w, L + 4, .5, 3, stone, 0, 7.6, 3.4); for (let i = 0; i < 4; i++) { const x = -L / 2 + (i + .5) * L / 4; box(w, L / 4 - 4, 4.6, .8, steel, x, 2.2, 0); box(w, L / 4 - 4, .5, 5, foam, x, .1, -3.6); }
+    { const p = []; for (let i = 0; i <= 8; i++) p.push(-L / 2 + i * L / 8, 8.6, 4.4); w.add(glow(p, 0xffd9a0, 1.6)); } w.position.set(1431, 0, -605); w.rotation.y = Math.atan2(79, 54); scene.add(w);
+    const s = new T.Group(); for (const x of [-2.2, 2.2]) for (const z of [-1, 1]) tube(s, .06, [x, 2.5, 0], [x, 0, z], red); tube(s, .06, [-2.2, 2.5, 0], [2.2, 2.5, 0], red); for (const x of [-1, 1]) { for (const d of [-.25, .25]) tube(s, .015, [x + d, 2.5, 0], [x + d, .55, 0], steel); box(s, .62, .06, .28, wood, x, .55, 0); } s.position.set(388, 0, 201); s.rotation.y = 1.2; scene.add(s);
+    const g = new T.Group(); for (const x of [-.45, .45]) { tube(g, .05, [x, 0, -.5], [x, 2.6, 0], yellow); tube(g, .05, [x, 1.9, 0], [x, .25, 3.4], red); } for (let i = 1; i < 6; i++) tube(g, .035, [-.45, i * .36, -.5 + i * .09], [.45, i * .36, -.5 + i * .09], yellow); const b = box(g, .86, .05, 3.8, steel, 0, 1.06, 1.7); b.rotation.x = Math.atan2(1.65, 3.4); g.position.set(387, 0, 210); g.rotation.y = -1; scene.add(g);
+  }
+  // Billboards along the road. Each entry: x, z, direction, ground colour, letter colour, big line, small line, and 'ball' for a football field or 'music' for a concert behind the text.
   const BOARDS = [
     [63.2, -74.7, 2, '#a8322a', '#ffe9c2', 'Bakkerij RIM', SUMMER ? 'Verse aardbeievlaai' : 'Verse oliebolle, elken dag'],
-    [104.8, 110, -2.57, '#1f5c4a', '#f7f9fc', 'Stem RIM', 'Lijst 1: mir sneeuw vur Zammek'],
+    [104.8, 110, -2.57, '#1f5c4a', '#f7f9fc', 'Stem RIM', 'Lijst 1: mir sneeuw vur Sambèk'],
     [181.6, 238.1, -2.47, '#ffd27a', '#1d2433', 'Café De Kauwe RIM', 'Kom d’r in, dan kunde d’r uit kieke'],
     [129.8, -235.4, -1.15, '#22488a', '#ffd27a', 'RIM Fietse', 'Ok vur oew velge. Rap, rapper, RIM'],
     [455.3, -242.9, -1.23, '#7a2f5d', '#ffe3f1', 'RIM’s IJs', SUMMER ? 'Rap, vur ie smilt' : 'Ok lekker mi Kerst'],
@@ -270,7 +281,11 @@ const World = (() => {
     [-27.8, -197.2, -2.69, '#f7f9fc', '#7a2f22', 'RIM’s Metworst', 'Per meter, want ’t is nog wijd'],
     [260.5, 323.8, -2.6, '#22488a', '#ffd27a', 'Pas op: pèrd!', 'Hij löpt achter z’n metworst aon'],
     [61.7, 30.1, -2.74, '#7a2f22', '#ffd27a', 'Koning van de Metworst', 'Drie keer winne? Dan zedde keizer'],
-    [88.2, -1.1, .38, '#1f7a3d', '#ffffff', 'Sambeek All Stars', 'Aanstaonde zaoterdag: voetballe!', 'ball']
+    [159, -297, Math.atan2(147.4 - 159, -307.4 + 297), '#5b3a24', '#ffe9c2', 'Sam-Sam', 'Hier kortbij ston vruuger ’t houte jeugdhuus'],
+    [129, 105, Math.atan2(117 - 129, 113 - 105), '#22488a', '#ffd27a', 'De Bolster', 'De basisschool van Sambèk'],
+    [386, 193, Math.atan2(366 - 386, 206 - 193), '#ffd27a', '#7a2f22', '’t Bruuske', 'Ok vur grote kender'],
+    [88.2, -1.1, .38, '#1f7a3d', '#ffffff', 'Sambeek All Stars', 'Aanstaonde zaoterdag: voetballe!', 'ball'],
+    ...(SUMMER ? [] : [[31, -13, -2.6, '#6e1420', '#ffe9c2', 'Kerstconcert', 'Harmonie Semper Unitas', 'music'], [85, 80, -2.5, '#6e1420', '#ffe9c2', 'Kerstconcert', 'Harmonie Semper Unitas', 'music']])
   ];
   // The big sign for the Lindefeesten on the Pastoor de Vochtplein, with a cloth banner for the band under it.
   function festival() {
@@ -280,7 +295,7 @@ const World = (() => {
       const l = c.createLinearGradient(0, 0, 0, h); l.addColorStop(0, '#2a1650'); l.addColorStop(1, '#8a2a63'); c.fillStyle = l; c.fillRect(0, 0, w, h);
       for (const [x, a, f] of [[120, .25, '#ffd27a'], [380, -.18, '#7fe0c8'], [660, .16, '#ff9ac0'], [910, -.28, '#ffd27a']]) { c.save(); c.translate(x, h); c.rotate(a); c.globalAlpha = .2; c.fillStyle = f; c.beginPath(); c.moveTo(-8, 0); c.lineTo(-90, -620); c.lineTo(90, -620); c.lineTo(8, 0); c.fill(); c.restore(); }
       c.fillStyle = '#5b3a24'; c.fillRect(152, 250, 36, 190); c.fillStyle = '#4f9a3c'; for (const [x, y, r] of [[170, 160, 92], [100, 215, 62], [240, 215, 62]]) { c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } c.fillStyle = '#ffe9a8'; for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(170 + Math.cos(i * 2.4) * (24 + i * 3.6), 185 + Math.sin(i * 2.4) * (16 + i * 2.8), 5, 0, 7); c.fill(); }
-      c.textAlign = 'center'; c.fillStyle = '#ffe9c2'; put(c, 'De Lindefeesten', 150, F, 645, 215, 680); c.fillStyle = '#fff'; put(c, 'Hil Zammek viert fist', 66, S, 645, 315, 640); c.fillStyle = '#ffd27a'; put(c, 'Muziek, dansen en ’n pilske', 46, S, 645, 392, 640);
+      c.textAlign = 'center'; c.fillStyle = '#ffe9c2'; put(c, 'De Lindefeesten', 150, F, 645, 215, 680); c.fillStyle = '#fff'; put(c, 'Hil Sambèk viert fist', 66, S, 645, 315, 640); c.fillStyle = '#ffd27a'; put(c, 'Muziek, dansen en ’n pilske', 46, S, 645, 392, 640);
       c.fillStyle = '#1b0f36'; for (let x = 0; x < w; x += 34) { c.beginPath(); c.arc(x + 17, h - 12, 19 + (x * 7 % 9), 0, 7); c.fill(); if (x % 3 === 0) c.fillRect(x + 28, h - 66, 7, 60); }
     });
     const cloth = canvasTex(1024, 220, (c, w, h) => { c.fillStyle = '#f4efe2'; c.fillRect(0, 0, w, h); c.fillStyle = '#c23a30'; c.fillRect(0, 0, w, 16); c.fillRect(0, h - 16, w, 16); c.textAlign = 'center'; c.fillStyle = '#1b0f36'; put(c, 'THE HODGE', 142, S, 640, 146, 700); c.fillStyle = '#c23a30'; put(c, 'Live op ’t podium!', 40, S, 640, 192, 600); c.save(); c.translate(150, 112); c.rotate(-.6); c.beginPath(); c.ellipse(-30, 0, 44, 36, 0, 0, 7); c.ellipse(22, 0, 32, 27, 0, 0, 7); c.fill(); c.fillStyle = '#1b0f36'; c.beginPath(); c.arc(-4, 0, 12, 0, 7); c.fill(); c.fillRect(40, -6, 118, 12); c.fillRect(150, -13, 34, 26); c.restore(); });
@@ -299,6 +314,11 @@ const World = (() => {
           g.save(); g.translate(w / 2, 72); g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 38, 0, 7); g.fill(); g.clip(); g.fillStyle = '#1d2433'; const five = (cx, cy, r, t) => { g.beginPath(); for (let i = 0; i < 5; i++) g.lineTo(cx + Math.cos(t + i * 1.2566) * r, cy + Math.sin(t + i * 1.2566) * r); g.fill(); }; five(0, 0, 14, -1.57); for (let i = 0; i < 5; i++) { const t = -1.57 + i * 1.2566; five(Math.cos(t) * 37, Math.sin(t) * 37, 14, t + Math.PI); } g.restore();
           g.fillStyle = '#ffd27a'; g.font = '700 52px sans-serif'; g.textAlign = 'center'; for (const x of [-210, -130, 130, 210]) g.fillText('★', w / 2 + x, 90);
         }
+        if (extra === 'music') {
+          const l = g.createRadialGradient(w / 2, 60, 20, w / 2, 60, 420); l.addColorStop(0, '#c23a3a'); l.addColorStop(1, '#c23a3a00'); g.fillStyle = l; g.fillRect(22, 22, w - 44, h - 44); g.strokeStyle = '#ffd27a55'; g.lineWidth = 3; for (let i = 0; i < 5; i++) { g.beginPath(); for (let x = 24; x <= w - 24; x += 12) g.lineTo(x, 48 + i * 13 + Math.sin(x / 95) * 12); g.stroke(); }
+          g.fillStyle = g.strokeStyle = '#ffd27a'; g.lineWidth = 6; [90, 180, 275, 480, 580, 675].forEach((x, i) => { const y = 92 - (i * 29 % 34) + Math.sin(x / 95) * 12; g.beginPath(); g.ellipse(x, y, 13, 9, -.35, 0, 7); g.fill(); g.beginPath(); g.moveTo(x + 11, y - 3); g.lineTo(x + 11, y - 46); if (i % 2) g.quadraticCurveTo(x + 32, y - 34, x + 24, y - 14); g.stroke(); });
+          g.font = '700 74px sans-serif'; g.textAlign = 'center'; g.fillText('★', w / 2, 100);
+        }
         g.fillStyle = ink; g.textAlign = 'center'; const line = (text, size, weight, family, y) => { text = Lang.tr(text); g.font = `${weight} ${size}px ${family}`; g.font = `${weight} ${Math.floor(size * Math.min(1, (w - 90) / g.measureText(text).width))}px ${family}`; g.fillText(text, w / 2, y); }; line(big, 136, 600, '"Grenze Gotisch",Georgia,serif', 210); line(small, 56, 700, '"Alegreya Sans",sans-serif', 315); });
       const g = new T.Group(), m = new T.MeshBasicMaterial({ map: t, color: 0xe4e4ea }); for (const r of [0, Math.PI]) { const f = new T.Mesh(new T.PlaneGeometry(3.6, 1.88), m); f.rotation.y = r; f.position.set(0, 2.25, r ? -.07 : .07); g.add(f); } box(3.76, 2.04, .1, 0, 2.25, g); box(.14, 1.4, .14, -1.4, .7, g); box(.14, 1.4, .14, 1.4, .7, g); const snowy = new T.Mesh(new T.BoxGeometry(3.8, .1, .24), new T.MeshLambertMaterial({ color: SUMMER ? 0x4a3b38 : 0xffffff })); snowy.position.y = 3.31; g.add(snowy); g.position.set(x, 0, z); g.rotation.y = a; scene.add(g); };
     // Painted one by one when a player comes near. The lettering needs the web fonts; without them after 3 seconds, ordinary letters will do.
@@ -309,11 +329,11 @@ const World = (() => {
   function marker(x, z) { const g = new T.Group(), m = new T.MeshBasicMaterial({ color: 0xa8322a }), pin = new T.Mesh(new T.SphereGeometry(.45, 16, 12), m), tip = new T.Mesh(new T.ConeGeometry(.4, .95, 16), m), dot = new T.Mesh(new T.SphereGeometry(.2, 10, 8), new T.MeshBasicMaterial({ color: 0xffffff })); tip.rotation.x = Math.PI; tip.position.y = -.65; g.add(pin, tip); for (const s of [-1, 1]) { const d = dot.clone(); d.position.z = s * .32; g.add(d); } g.position.set(x, 4, z); scene.add(g); markers.push(g); return g; }
 
   function init(data, canvas) {
-    map = data; box.push(...map.box); scene = new T.Scene(); scene.background = canvasTex(4, 512, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); (SUMMER ? [[0, '#3d83c4'], [.28, '#8fc0e2'], [.43, '#f3d9a8'], [.5, '#e9d8b8'], [1, '#e9d8b8']] : [[0, '#1b2348'], [.3, '#3d4a7c'], [.5, '#7481aa'], [1, '#7481aa']]).forEach(c => l.addColorStop(...c)); g.fillStyle = l; g.fillRect(0, 0, w, h); });
+    data.roads.push(GATES); map = data; box.push(...map.box); scene = new T.Scene(); scene.background = canvasTex(4, 512, (g, w, h) => { const l = g.createLinearGradient(0, 0, 0, h); (SUMMER ? [[0, '#3d83c4'], [.28, '#8fc0e2'], [.43, '#f3d9a8'], [.5, '#e9d8b8'], [1, '#e9d8b8']] : [[0, '#1b2348'], [.3, '#3d4a7c'], [.5, '#7481aa'], [1, '#7481aa']]).forEach(c => l.addColorStop(...c)); g.fillStyle = l; g.fillRect(0, 0, w, h); });
     scene.fog = new T.FogExp2(SKY, .0027); camera = new T.PerspectiveCamera(70, 1, .1, 1600); camera.rotation.order = 'YXZ';
     renderer = new T.WebGLRenderer({ canvas, antialias: true }); renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia('(pointer: coarse)').matches ? 1.4 : 1.75));
     scene.add(SUMMER ? new T.HemisphereLight(0xfff6e6, 0x93a272, .82) : new T.HemisphereLight(0xcfdcff, 0x8a90b0, .85)); const moon = new T.DirectionalLight(SUMMER ? 0xffd9a0 : 0xe6ecff, SUMMER ? .6 : .45); moon.position.set(-300, SUMMER ? 220 : 400, 200); scene.add(moon);
-    network(); ground(); trees(); props(); hide(); boards();
+    network(); ground(); trees(); props(); sights(); hide(); boards();
     const sh = new T.Shape(); [[0, 1], [.95, 0], [.95, -.5], [0, .45], [-.95, -.5], [-.95, 0]].forEach((p, i) => i ? sh.lineTo(...p) : sh.moveTo(...p)); const cg = new T.ShapeGeometry(sh); cg.rotateX(-Math.PI / 2);
     for (let i = 0; i < 7; i++) { const c = new T.Mesh(cg, new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .92 - i * .1, side: T.DoubleSide, fog: false, depthWrite: false })); c.visible = false; c.renderOrder = 2; scene.add(c); chevrons.push(c); }
     const sp = []; for (let i = 0; i < (SUMMER ? 160 : matchMedia('(pointer: coarse)').matches ? 700 : 1400); i++) sp.push(rnd() * 60 - 30, rnd() * 24, rnd() * 60 - 30); snow = new T.Points(new T.BufferGeometry().setAttribute('position', new T.Float32BufferAttribute(sp, 3)), new T.PointsMaterial({ color: 0xffffff, size: .09, transparent: true, opacity: .85 })); snow.frustumCulled = false; scene.add(snow);
