@@ -1,0 +1,32 @@
+{
+  "name": "’t Duvelsklökske van Zammek",
+  "short_name": "Zammek",
+  "description": "Lôp dur Zammek en breng ’t klökske thuis",
+  "lang": "nl",
+  "start_url": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "background_color": "#1b2348",
+  "theme_color": "#1b2348",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

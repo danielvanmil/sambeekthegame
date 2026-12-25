@@ -1,0 +1,11 @@
+# Holds the Google key. Copy site/config.example.js to make your own.
+site/config.js
+
+# Photos for De Stip stay on this computer: people in them have not agreed to more
+site/stip/*.jpg
+
+tools/bin/
+tools/.tunnel.*
+__pycache__/
+node_modules/
+.playwright-cli/

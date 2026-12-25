@@ -1,0 +1,15 @@
+{
+  "name": "duvelsklokske-van-zammek",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A walking game in Brabants, set in the real streets of Sambeek",
+  "author": "Daniel van Mil <dvanmil@gmail.com>",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "python tools/server.py",
+    "tunnel": "python tools/tunnel.py",
+    "tunnel:stop": "python tools/tunnel.py stop",
+    "check": "node --check site/lang.js && node --check site/world.js && node --check site/horse.js && node --check site/pub.js && node --check site/google.js && node --check site/multi.js && node --check site/zammeks.js && node --check site/game.js && node --check site/sw.js && node --check tools/build-map.js",
+    "map": "node tools/build-map.js"
+  }
+}
