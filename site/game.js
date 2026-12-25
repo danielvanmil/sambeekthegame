@@ -269,7 +269,7 @@ if (window.sambeekLoaded) (async () => {
       el('h3', 'Zelf ’n groepke maoke', c); const tick = (id, text, on) => { const q = el('label', '', c), b = el('input', '', q); b.type = 'checkbox'; b.id = id; b.checked = on; el('span', text, q); return b; };
       const listed = tick('mpList', 'Zet ’t in de lijst, dan kan iederein meedoen', false); if (face) share = tick('mpShare', 'Mijn foto laote zien (allinnig in ’n groepke dè nie in de lijst stí)', pref.share);
       const r = el('div', '', c, 'row'); el('button', 'Nij groepke maoke', r).onclick = () => listed.checked ? go('open:' + Multi.newCode(), true) : go(Multi.newCode()); el('button', 'Truug', r).onclick = done;
-      el('p', 'In ’n eige groepke kunde vrij mi mekaor proate. In ’t open durp en in de groepkes op de lijst zien d’r allinnig vaste zinnekes, en kan iederein oew bijnaam en oew plek in ’t spul zien. Gebruik dus nie oew echte naam. Oew echte plek wordt nooit gedild.', c, 'small'); Multi.watch(paint);
+      el('p', 'In ’n eige groepke kunde vrij mi mekaor proate. In ’t open durp en in de groepkes op de lijst zien d’r allinnig vaste zinnekes, en kan iederein oew bijnaam en oew plek in ’t spul zien. Die zinnekes ston ok op ’t dashboard, zonder oewe naam. Gebruik dus nie oew echte naam. Oew echte plek wordt nooit gedild.', c, 'small'); Multi.watch(paint);
     });
   }
   function moveOthers(dt, now) {

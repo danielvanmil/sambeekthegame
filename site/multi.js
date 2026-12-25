@@ -31,20 +31,29 @@ const Multi = (() => {
   // A private group is only counted: no name, no place, and an id that is used for nothing else.
   let board = null, title = '', noticeAt = 0, watcher = null; const theBoard = () => board = board || secrets('aonplakbord');
   async function notice() { if (!room) return; const r = room, who = nid, m = getMe(), round = v => Math.round(v / 10) * 10, b = await theBoard(), d = await seal(isPrivate(r) ? { g: 'priv', n: Date.now() } : { g: r, t: title, x: round(m.x), z: round(m.z), n: Date.now() }, who, b.key); if (r === room) for (const c of clients) if (c.connected) c.publish(b.topic + '/' + who, d, { qos: 0 }); }
+  // The dashboard shows what is said in the open village and in listed groups. Only the number of a fixed phrase goes there, never free text,
+  // and nothing at all from a private group. Players do not listen to this, so it has a topic of its own.
+  async function aloud(q) { const r = room, who = nid; if (!r || isPrivate(r)) return; const b = await theBoard(), d = await seal({ g: r, q, n: Date.now() }, who, b.key); if (r === room) for (const c of clients) if (c.connected) c.publish(b.topic + '/' + who + '/c', d, { qos: 0 }); }
+  let hear = null; const heard = new Map();
+  async function overhear(b, who, raw) {
+    if (!hear || raw.length > 200 || !/^[0-9a-f]{16}$/.test(who)) return; let o; try { o = await unseal(new Uint8Array(raw), who, b.key); } catch { return; }
+    if (!o || typeof o.n !== 'number' || Math.abs(Date.now() - o.n) > 6e5 || !Number.isInteger(o.q) || !PHRASES[o.q] || (o.g !== OPEN && !/^open:[a-z0-9]{10}$/.test(o.g))) return;
+    if (o.n - (heard.get(who) || 0) < 600) return; if (heard.size > 500) heard.clear(); heard.set(who, o.n); hear({ who, room: o.g, open: o.g === OPEN, text: PHRASES[o.q] }); // the second server delivers the same message again
+  }
   // One connection to the board serves everybody who looks at it: the counter on the screen and the lists.
   // Somebody who plays alone is counted too, once count() is called: again no name and no place.
   const shows = new Set(); let counting = false; const sid = hex(crypto.getRandomValues(new Uint8Array(8)));
   function count(show) { counting = true; watch(show); }
   async function solo(w, gone) { if (!counting || (room && !gone) || !w.cs.some(c => c.connected)) return; const b = await theBoard(), d = await seal({ g: gone ? null : 'solo', n: Date.now() }, sid, b.key); if (watcher === w) for (const c of w.cs) if (c.connected) c.publish(b.topic + '/' + sid, d, { qos: 0 }); }
-  function watch(show) {
-    if (show) shows.add(show); if (watcher && !watcher.dead) return watcher.list(); close(); const w = watcher = { people: new Map(), cs: [], ok: false }; const list = () => {
+  function watch(show, said) {
+    if (said) hear = said; if (show) shows.add(show); if (watcher && !watcher.dead) return watcher.list(); close(); const w = watcher = { people: new Map(), cs: [], ok: false }; const list = () => {
       const now = Date.now(), g = new Map(); for (const [k, p] of w.people) { if (now - p.at > 14000) { w.people.delete(k); continue; } const e = g.get(p.g) || g.set(p.g, { room: p.g, title: '', count: 0, at: [] }).get(p.g); e.count++; if (p.x !== null) e.at.push([p.x, p.z]); e.title = e.title || p.t; }
       for (const show of shows) show({ solo: (g.get('solo') || { count: 0 }).count, ready: w.ok, failed: w.failed, total: w.people.size, hidden: (g.get('priv') || { count: 0 }).count, open: (g.get(OPEN) || { count: 0 }).count, openAt: (g.get(OPEN) || { at: [] }).at, groups: [...g.values()].filter(e => e.room !== OPEN && e.room !== 'priv' && e.room !== 'solo').sort((a, b) => b.count - a.count).slice(0, 30) });
     };
     w.list = list; (async () => {
       if (!window.crypto?.subtle) throw 0; await lib(); const b = await theBoard(); if (watcher !== w) return; w.late = setTimeout(() => { if (!w.ok) { w.failed = true; list(); } }, 12000);
-      w.cs = SERVERS.map(u => { const c = mqtt.connect(u, { clientId: 'dkb' + hex(crypto.getRandomValues(new Uint8Array(8))), keepalive: 20, reconnectPeriod: 4000, connectTimeout: 9000 }); c.on('connect', () => c.subscribe(b.topic + '/+', { qos: 0 }, e => { if (!e && watcher === w) { w.ok = true; w.failed = false; list(); solo(w); } })); c.on('error', () => { });
-        c.on('message', async (t, raw) => { const who = t.slice(b.topic.length + 1); if (raw.length > 600 || !/^[0-9a-f]{16}$/.test(who) || (w.people.size > 300 && !w.people.has(who))) return; let o; try { o = await unseal(new Uint8Array(raw), who, b.key); } catch { return; } if (!o || typeof o.n !== 'number' || Math.abs(Date.now() - o.n) > 6e5) return; const old = w.people.get(who); if (old && o.n <= old.n) return; if (o.g === null) { if (old) old.at = 0; return list(); } if (o.g !== OPEN && o.g !== 'priv' && o.g !== 'solo' && !/^open:[a-z0-9]{10}$/.test(o.g)) return; const priv = o.g === 'priv' || o.g === 'solo', x = priv ? null : num(o.x, -5000, 5000), z = num(o.z, -5000, 5000); w.people.set(who, { g: o.g, t: priv ? '' : cleanName(o.t), x: z === null ? null : x, z, at: Date.now(), n: o.n }); list(); }); return c; });
+      w.cs = SERVERS.map(u => { const c = mqtt.connect(u, { clientId: 'dkb' + hex(crypto.getRandomValues(new Uint8Array(8))), keepalive: 20, reconnectPeriod: 4000, connectTimeout: 9000 }); c.on('connect', () => c.subscribe(hear ? [b.topic + '/+', b.topic + '/+/c'] : b.topic + '/+', { qos: 0 }, e => { if (!e && watcher === w) { w.ok = true; w.failed = false; list(); solo(w); } })); c.on('error', () => { });
+        c.on('message', async (t, raw) => { const who = t.slice(b.topic.length + 1); if (who.endsWith('/c')) return overhear(b, who.slice(0, -2), raw); if (raw.length > 600 || !/^[0-9a-f]{16}$/.test(who) || (w.people.size > 300 && !w.people.has(who))) return; let o; try { o = await unseal(new Uint8Array(raw), who, b.key); } catch { return; } if (!o || typeof o.n !== 'number' || Math.abs(Date.now() - o.n) > 6e5) return; const old = w.people.get(who); if (old && o.n <= old.n) return; if (o.g === null) { if (old) old.at = 0; return list(); } if (o.g !== OPEN && o.g !== 'priv' && o.g !== 'solo' && !/^open:[a-z0-9]{10}$/.test(o.g)) return; const priv = o.g === 'priv' || o.g === 'solo', x = priv ? null : num(o.x, -5000, 5000), z = num(o.z, -5000, 5000); w.people.set(who, { g: o.g, t: priv ? '' : cleanName(o.t), x: z === null ? null : x, z, at: Date.now(), n: o.n }); list(); }); return c; });
       let was = false; w.timer = setInterval(() => { list(); if (!room) solo(w); else if (!was) solo(w, true); was = !!room; }, 3000);
     })().catch(() => { if (watcher === w) { w.failed = w.dead = true; list(); } }); list();
   }
@@ -88,6 +97,6 @@ const Multi = (() => {
   }
   addEventListener('pagehide', () => { if (watcher && !room) solo(watcher, true); if (room) leave(); });
   return { join, leave, players, newCode, cleanName, shareFace, watch, unwatch, count, isPrivate, PHRASES,
-    say(v) { const m = typeof v === 'number' ? PHRASES[v] : isPrivate(room) ? clean(v, 200) : ''; if (m) send(typeof v === 'number' ? { t: 'c', q: v } : { t: 'c', m }); return m; },
+    say(v) { const m = typeof v === 'number' ? PHRASES[v] : isPrivate(room) ? clean(v, 200) : ''; if (m) { send(typeof v === 'number' ? { t: 'c', q: v } : { t: 'c', m }); if (typeof v === 'number') aloud(v); } return m; },
     wave: () => send({ t: 'w' }), treat: () => send({ t: 'r' }), get room() { return room; }, get isOpen() { return room === OPEN; } };
 })();

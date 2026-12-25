@@ -60,6 +60,13 @@
   // ---------- numbers and lists ----------
   function rows(body, list, none) { const sig = JSON.stringify(list); if (body.dataset.sig === sig) return; body.dataset.sig = sig; body.replaceChildren(...(list.length ? list : [[none]]).map(l => { const r = document.createElement('tr'); for (const t of l) { const c = document.createElement('td'); c.textContent = t; r.append(c); } return r; })); }
   const numbers = new Map(), number = room => numbers.get(room) || numbers.set(room, numbers.size + 1).get(room); // this page is open to everyone, so a group has a number here and not its maker's name
+  // What is said in the open village and in listed groups, from the moment this page is opened. Nothing is kept.
+  const talkers = new Map(), talker = who => talkers.get(who) || talkers.set(who, talkers.size + 1).get(who);
+  function said(c) {
+    const log = $('chatLog'), li = document.createElement('li'), put = (tag, text) => { const e = document.createElement(tag); e.textContent = text; li.append(e); };
+    put('time', clock(Date.now())); put('b', Lang.tr(`Speuler ${talker(c.who)}`)); put('small', Lang.tr(c.open ? 'In ’t open durp' : `Groepke ${number(c.room)}`)); put('span', c.text);
+    log.prepend(li); while (log.children.length > 200) log.lastChild.remove(); $('chatNone').hidden = true; log.hidden = false;
+  }
   function show(s) {
     last = s; const st = $('state'), text = s.failed ? 'Gin verbinding. We proberen ’t zo opnij' : s.ready ? 'Live' : 'Efkes verbinding maoke'; if (st.dataset.was !== text) { st.dataset.was = text; st.className = s.failed ? 'bad' : s.ready ? 'ok' : ''; st.textContent = text; } if (!s.ready) return;
     $('total').textContent = s.total; $('totalText').textContent = s.total === 1 ? 'speuler in Sambèk' : 'speulers in Sambèk'; $('nOpen').textContent = s.open; $('nList').textContent = s.groups.reduce((n, g) => n + g.count, 0); $('nPriv').textContent = s.hidden; $('nSolo').textContent = s.solo;
@@ -80,7 +87,7 @@
   }
   past(); setInterval(past, 3600000);
 
-  setInterval(() => { drawChart(); hover(); if (last && last.failed) Multi.watch(show); }, 5000); // also tries again when the connection could not be made
+  setInterval(() => { drawChart(); hover(); if (last && last.failed) Multi.watch(show, said); }, 5000); // also tries again when the connection could not be made
   const redraw = () => { base = null; drawMap(); drawChart(); }; addEventListener('resize', redraw); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
-  fetch('../map.json').then(r => r.json()).then(m => { map = m; drawMap(); if (last) show(last); }).catch(() => { }); Multi.watch(show);
+  fetch('../map.json').then(r => r.json()).then(m => { map = m; drawMap(); if (last) show(last); }).catch(() => { }); Multi.watch(show, said);
 })();

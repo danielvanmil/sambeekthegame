@@ -26,6 +26,7 @@ canvas{display:block;width:100%;border-radius:8px}svg{display:block;width:100%;h
 table{border-collapse:collapse;width:100%}td{padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}td:nth-child(2){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
 #past th{font-weight:400;color:var(--soft);text-align:right;padding:0 0 7px 12px}#past thead td{border:0;padding:0}#past tbody td:nth-child(n+2){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;padding-left:12px;white-space:nowrap}
 .note{color:var(--soft);font-size:15px;margin:10px 0 0;max-width:70ch}summary{cursor:pointer;color:var(--soft);padding:8px 0;min-height:40px}#log{max-height:230px;overflow:auto}
+#chatLog{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}#chatLog li{display:flex;flex-wrap:wrap;gap:0 10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}#chatLog li:first-child{border-top:0}#chatLog time,#chatLog small{color:var(--soft);font-size:15px;font-variant-numeric:tabular-nums}#chatLog span{flex-basis:100%;font-size:19px;overflow-wrap:anywhere}#chatNone{margin:0;color:var(--soft)}
 #two{display:grid;gap:14px}footer{display:flex;flex-wrap:wrap;gap:6px 20px;color:var(--soft);font-size:15px}a{color:inherit}
 @media(min-width:760px){#sum{grid-template-columns:auto 1fr;gap:40px}#sum dl{grid-template-columns:repeat(4,1fr)}#two{grid-template-columns:1.7fr 1fr;align-items:start}}
 </style>
@@ -42,6 +43,8 @@ table{border-collapse:collapse;width:100%}td{padding:7px 0;border-top:1px solid 
       <p class="note">Allinnig wie in ’t open durp of in ’n groepke op de lijst zit, stí op de kaort. Van de aandere tellen we allinnig hoeveul ’t er zien.</p></section>
     <section class="card"><h2>Per plek</h2><table><tbody id="places"></tbody></table><h2>Groepkes op de lijst</h2><table><tbody id="groups"></tbody></table></section>
   </div>
+  <section class="card"><h2 id="chatHead">Wa wordt d’r geproat?</h2><p id="chatNone">Nog niks gezeed sinds ge dees pagina ope het.</p><ul id="chatLog" role="log" tabindex="0" aria-labelledby="chatHead" hidden></ul>
+    <p class="note">Hier stí wa ze zegge in ’t open durp en in de groepkes op de lijst, zonder name. Wa ze in eige groepkes proate, kan hier niemand lese.</p></section>
   <section class="card"><h2>Speulers sinds ge dees pagina ope het</h2><svg id="chart" role="img" aria-label="Aontal speulers dur de tijd"></svg><div class="tip" id="chartTip" hidden></div>
     <details><summary>As tabel</summary><div id="log"><table><tbody id="rows"></tbody></table></div></details></section>
   <section class="card"><h2>Hoe druk was ’t?</h2><table id="past" hidden><thead><tr><td></td><th scope="col">Vandaag</th><th scope="col">7 daag</th><th scope="col">30 daag</th></tr></thead><tbody id="pastRows"></tbody></table>

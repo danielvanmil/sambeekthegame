@@ -43,7 +43,7 @@ The start screen button "Speul op Google Street View" then works, and you can sw
 
 Players see each other without accounts. Positions, nicknames and waves travel through two free public MQTT servers (EMQX and HiveMQ), set in `site/multi.js`. Messages are encrypted with a key made from the group code, so only people with a group's link can read them. Photos are only sent inside a private group, and only if the player ticks the box. The public servers come without any guarantee. To use your own, add `servers: ['wss://...']` to `site/config.js`.
 
-Chat works the same way: free text only inside private groups, fixed phrases (`PHRASES` in `site/multi.js`) elsewhere. Chat is not stored; newcomers do not see earlier messages. Groups are private unless their maker puts them on the public list.
+Chat works the same way: free text only inside private groups, fixed phrases (`PHRASES` in `site/multi.js`) elsewhere. Chat is not stored; newcomers do not see earlier messages. The fixed phrases also appear live on `/dashboard/`, without nicknames; messages in private groups are never sent there. Groups are private unless their maker puts them on the public list.
 
 Multiplayer needs https or localhost, and does not work on the claude.ai page.
 
