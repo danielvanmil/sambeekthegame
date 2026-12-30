@@ -3,7 +3,7 @@
 'use strict';
 const NAME = 'zammek-1';
 const CORE = ['./', 'style.css', 'config.js', 'lang.js', 'world.js', 'horse.js', 'pub.js', 'google.js', 'zammeks.js', 'multi.js', 'stories.js', 'tally.js', 'game.js', 'map.json', 'icon.svg', 'destip.png', 'manifest.json'].map(f => new URL(f, self.registration.scope).href);
-const FIXED = /^https:\/\/(cdnjs\.cloudflare\.com|unpkg\.com|fonts\.gstatic\.com|fonts\.googleapis\.com)\//; // never change under the same address
+const FIXED = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.gstatic\.com|fonts\.googleapis\.com)\//; // never change under the same address
 const TRYOUT = /^(localhost|127\.0\.0\.1)$|\.trycloudflare\.com$/.test(self.location.hostname); // while building: always the newest files, the kept ones only without a network
 let busy = null;
 

@@ -18,6 +18,7 @@ Nothing needs to be installed with npm; Node and Python are enough.
 - `npm run tunnel`: play on a phone through a temporary public address
 - `npm run check`: check all scripts for syntax errors
 - `npm run map -- main.json trees.json river.json`: rebuild `site/map.json` and the blocks of houses in `site/tiles/` from Overpass API output
+- `node tools/build-roofs.js`: add the measured roofs to `site/tiles/` again. Always run it after `npm run map`, which writes the houses without them
 
 ## Try it on a phone
 
@@ -77,5 +78,7 @@ Stories (1), tasks (2), the devil (3), Rim's secrets and the horse (1) earn pils
 - `site/map.json`: streets, buildings and water, made by `tools/build-map.js` from Overpass API output
 
 Map data © OpenStreetMap contributors, available under the Open Database Licence (ODbL).
+
+Roof shapes and building years: 3DBAG by the 3D geoinformation research group (TU Delft) and 3DGI, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), simplified to whole centimetres.
 
 © 2026 Daniel van Mil, [dvanmil@gmail.com](mailto:dvanmil@gmail.com)

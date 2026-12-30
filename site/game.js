@@ -439,7 +439,7 @@ if (window.sambeekLoaded) (async () => {
     else if (walkTo) { const a = walkTo[0] - pos.x, b = walkTo[1] - pos.z, d = Math.hypot(a, b); if (d < .5) walkTo = null; else { dx = a / d; dz = b / d; v = Math.min(S.mount ? hp : S.riding ? 17 : 10, 3 + d * 2, d / dt); } }
     moving = !!(dx || dz) && v > 0; pace = v; if (!moving) return; lastMove = [dx, dz]; const ox = pos.x, oz = pos.z, h = step(dx * v * dt, dz * v * dt); if (Math.hypot(pos.x - ox, pos.z - oz) < v * dt * .2) walkTo = null;
     if (h === 'water' && performance.now() - waterMsg > 5000) { waterMsg = performance.now(); toast((Z ? 'Gin zwemboks bij oew.' : 'Veuls te kaauw um te zwemme.') + ' Zuuk ’n weg d’r over'); } if (h === 'edge' && performance.now() - waterMsg > 5000) { waterMsg = performance.now(); toast('Hier haauwt Sambèk op. Drej mar um'); }
-    bob += v * dt; if (!S.riding && !S.mount && bob - stepT > 2.2) { stepT = bob; crunch(); }
+    World.tread(pos.x, pos.z, !S.riding && !S.mount); bob += v * dt; if (!S.riding && !S.mount && bob - stepT > 2.2) { stepT = bob; crunch(); }
   }
   function moveDevil(dt) {
     const d = devil, D = Math.hypot(d.x - pos.x, d.z - pos.z); d.run += dt; if (d.tired > 0) { d.tired -= dt; d.g.position.set(d.x, Math.abs(Math.sin(d.run * 7)) * .3, d.z); d.g.lookAt(pos.x, d.g.position.y, pos.z); return; }
